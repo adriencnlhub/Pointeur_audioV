@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Pointeur</title>
-<meta name="claude:search" content="Pointeur est une boîte à outils pour assistants caméra : projets de tournage avec check-list matériel et équipe, calculateur de données et de cartes mémoire, calculateur d'autonomie des batteries et calculateur de profondeur de champ. Une appli mobile sombre à onglets en bas, avec un bandeau rayé façon clap de cinéma. Mélange d'organiseur de tournage et de calculatrice caméra.">
+<meta name="claude:search" content="Pointeur est une boîte à outils pour assistants caméra : projets de tournage avec check-list matériel et équipe, calculateur de données et de cartes mémoire, calculateur d'autonomie des batteries et calculateur de profondeur de champ. Une appli mobile au fond noir avec des icônes et des accents bleus, et des onglets en bas. Mélange d'organiseur de tournage et de calculatrice caméra.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,11 +17,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e0e0f);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5f5f63,#a3a3a8);
---panel:light-dark(#f2f2f0,#1a1a1c);--line:light-dark(#dcdcd8,#2c2c30);--head:#111111;--red:#e5322d;--blue:light-dark(#1f5eff,#6f97ff);
+:root{color-scheme:dark;
+--bg:#000000;--ink:#f2f2f7;--mute:#8e8e93;--panel:#1c1c1e;--field:#2c2c2e;--line:#38383a;--head:#000000;--acc:#2f9bff;--acc2:#5ac8fa;--danger:#ff453a;--blue:#2f9bff;
 --title:'Archivo',Impact,'Arial Narrow',sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
@@ -33,10 +32,10 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 header{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto;padding-bottom:12px}
 .top h1{font-size:clamp(30px,6vw,44px);letter-spacing:.01em}
-.top h1 span{color:var(--red)}
+.top h1 span{color:var(--acc)}
 .top p{margin:2px 0 0;color:#bdbdc2;font-size:14px}
-.inst{background:#fff;color:#111;border:0;border-radius:999px;padding:10px 16px;font-weight:600;min-height:44px;cursor:pointer;flex:none}
-.stripes{height:18px;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));background:repeating-linear-gradient(-55deg,#fff 0 26px,#111 26px 52px)}
+.inst{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:600;min-height:44px;cursor:pointer;flex:none}
+.stripes{height:18px;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));height:6px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .view{display:none;max-width:1100px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
@@ -46,24 +45,27 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .vh p{margin:4px 0 0;color:var(--mute);max-width:60ch}
 
 /* Onglets du bas */
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--head);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#0d0d0f;border-top:1px solid #222;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 10px;color:#9a9aa0;text-decoration:none;font-size:13px;font-weight:600;min-height:56px;border-top:3px solid transparent}
-nav a svg{width:24px;height:24px}
-nav a.on{color:#fff;border-top-color:var(--red)}
+nav a svg{width:26px;height:26px;color:var(--acc)}
+nav a{color:var(--mute);border-top:0}
+nav a.on{color:#fff}
+nav a.on svg{background:rgba(47,155,255,.18);border-radius:10px;padding:3px;width:40px;margin-inline:auto}
 
 /* Formulaires */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
 .card{background:var(--panel);border-radius:16px;padding:16px}
 .card h3{font-size:22px;margin-bottom:12px}
 label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:10px 0 4px}
-input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 textarea{min-height:90px;resize:vertical}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.btn{border:0;border-radius:10px;min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--bg)}
-.btn.red{background:var(--red);color:#fff}
+.btn{border:0;border-radius:10px;min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--acc);color:#fff}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.danger{background:var(--danger);color:#fff;border:0}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .x{border:0;background:transparent;color:var(--mute);width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:22px;flex:none}
-.x:hover{color:var(--red)}
+.x:hover{color:var(--danger)}
 .add{display:flex;gap:8px;margin-top:10px}
 .add input,.add select{flex:1;width:auto}
 .add .btn{flex:none;white-space:nowrap;padding-inline:18px}
@@ -72,34 +74,34 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .row.wrap{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 
 /* Résultats */
-.big{background:var(--head);color:#fff;border-radius:16px;padding:18px}
+.big{background:linear-gradient(160deg,#0b2a4a,#1c1c1e 60%);color:#fff;border:1px solid #1f3b5c;border-radius:16px;padding:18px}
 .big .k{font-family:var(--title);font-stretch:112%;font-weight:800;font-size:clamp(40px,9vw,60px);line-height:1}
 .big .k small{font-size:.45em;color:#bdbdc2}
 .big .l{color:#bdbdc2;font-size:14px;margin-top:4px}
-.big .red{color:var(--red)}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#333;border-radius:12px;overflow:hidden;margin-top:16px}
-.stats div{background:#1d1d20;padding:12px}
+.big .acc{color:var(--acc2)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#2c2c2e;border-radius:12px;overflow:hidden;margin-top:16px}
+.stats div{background:#121214;padding:12px}
 .stats b{display:block;font-size:22px;font-family:var(--title);font-stretch:112%}
 .stats span{font-size:13px;color:#bdbdc2}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
 
 /* Projets */
 .plist{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scroll-snap-type:x mandatory}
-.pchip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left;max-width:240px}
+.pchip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left;max-width:240px}
 .pchip b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pchip span{font-size:13px;color:var(--mute)}
-.pchip.on{background:var(--head);color:#fff;border-color:var(--head)}
-.pchip.on span{color:#bdbdc2}
+.pchip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pchip.on span{color:#dcecff}
 .prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 12px}
-.prog i{display:block;height:100%;background:var(--red)}
+.prog i{display:block;height:100%;background:var(--acc)}
 ul.ck{list-style:none;margin:0;padding:0}
 ul.ck li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
 ul.ck label{flex:1;display:flex;align-items:center;gap:12px;margin:0;color:var(--ink);font-weight:500;font-size:16px;min-height:48px;cursor:pointer}
-ul.ck input{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+ul.ck input{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
 ul.ck li.done span{text-decoration:line-through;color:var(--mute)}
-.cat{font-size:13px;font-weight:700;color:var(--red);margin:14px 0 2px}
+.cat{font-size:13px;font-weight:700;color:var(--acc);margin:14px 0 2px}
 .crew li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
-.crew .av{width:38px;height:38px;border-radius:50%;background:var(--head);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:14px}
+.crew .av{width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:14px}
 .crew .who{flex:1}.crew .who span{display:block;font-size:13px;color:var(--mute)}
 .crew ul{list-style:none;margin:0;padding:0}
 .ex{font-size:13px;color:var(--mute);margin:-8px 0 14px}
@@ -107,24 +109,24 @@ ul.ck li.done span{text-decoration:line-through;color:var(--mute)}
 /* Batteries */
 .acc{list-style:none;margin:0;padding:0}
 .acc li{display:grid;grid-template-columns:auto minmax(0,1fr) 84px auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
-.acc li input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+.acc li input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
 .acc li input{min-height:42px}
 .bars{margin-top:14px}
 .bars div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:13px;margin:6px 0;color:#d6d6da}
-.bars i{display:block;height:12px;background:var(--red);border-radius:6px}
+.bars i{display:block;height:12px;background:var(--acc);border-radius:6px}
 .bars em{font-style:normal;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px}
+.chips button{border:1px solid #1f3b5c;background:rgba(47,155,255,.12);color:var(--acc2);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px}
 
 /* Optique */
-.dof{position:relative;height:74px;margin-top:16px;border-radius:10px;background:#26262a;overflow:hidden}
-.dof .zone{position:absolute;top:0;bottom:0;background:rgba(229,50,45,.55)}
+.dof{position:relative;height:74px;margin-top:16px;border-radius:10px;background:#121214;overflow:hidden}
+.dof .zone{position:absolute;top:0;bottom:0;background:rgba(47,155,255,.55)}
 .dof .sub{position:absolute;top:50%;width:4px;height:30px;margin:-15px 0 0 -2px;background:#fff;border-radius:2px}
 .dof .cam{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;color:#bdbdc2}
 .scale{display:flex;justify-content:space-between;font-size:12px;color:#bdbdc2;margin-top:6px}
 
 /* Installation */
-dialog{border:0;border-radius:18px;padding:22px;max-width:min(92vw,460px);background:var(--bg);color:var(--ink)}
+dialog{border:1px solid var(--line);border-radius:18px;padding:22px;max-width:min(92vw,460px);background:var(--panel);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h3{font-size:26px;margin-bottom:8px}
 dialog ol{padding-left:20px}
@@ -149,7 +151,7 @@ dialog ol{padding-left:20px}
   <section class="view" id="v-projets">
     <div class="vh">
       <div><h2>Projets</h2><p>Une page par tournage : infos, check-list matériel et équipe.</p></div>
-      <button class="btn red" id="newProj" type="button">+ Nouveau projet</button>
+      <button class="btn acc" id="newProj" type="button">+ Nouveau projet</button>
     </div>
     <div class="plist" id="plist"></div>
     <p class="ex" id="exNote">Projet d'exemple : modifiez-le ou supprimez-le.</p>
@@ -195,7 +197,7 @@ dialog ol{padding-left:20px}
             <div><b id="dRate">–</b><span>débit par caméra</span></div>
             <div><b id="dGbMin">–</b><span>par minute et par caméra</span></div>
             <div><b id="dCardMin">–</b><span>d'enregistrement par carte</span></div>
-            <div><b id="dCardsDay" class="red">–</b><span>cartes remplies par jour</span></div>
+            <div><b id="dCardsDay" class="acc">–</b><span>cartes remplies par jour</span></div>
             <div><b id="dDay">–</b><span>rushes par jour</span></div>
             <div><b id="dRushes">–</b><span>rushes sur le projet</span></div>
           </div>
@@ -237,7 +239,7 @@ dialog ol{padding-left:20px}
           <div class="stats">
             <div><b id="bWatts">–</b><span>consommation totale</span></div>
             <div><b id="bAll">–</b><span>avec toutes les batteries</span></div>
-            <div><b id="bNeed" class="red">–</b><span>batteries pour la journée</span></div>
+            <div><b id="bNeed" class="acc">–</b><span>batteries pour la journée</span></div>
             <div><b id="bAmps">–</b><span>courant à 14,4 V</span></div>
           </div>
           <div class="bars" id="bBars"></div>
@@ -261,7 +263,7 @@ dialog ol{padding-left:20px}
         </div>
         <label for="oDist">Distance de mise au point (m)</label>
         <input id="oDist" type="number" inputmode="decimal" min="0.1" step="0.1" value="3">
-        <input id="oDistR" type="range" min="0.3" max="15" step="0.1" value="3" aria-label="Distance de mise au point" style="padding:0;min-height:44px;border:0;background:none;accent-color:var(--red)">
+        <input id="oDistR" type="range" min="0.3" max="15" step="0.1" value="3" aria-label="Distance de mise au point" style="padding:0;min-height:44px;border:0;background:none;accent-color:var(--acc)">
       </div>
       <div>
         <div class="big">
@@ -273,7 +275,7 @@ dialog ol{padding-left:20px}
           <div class="stats">
             <div><b id="oNear">–</b><span>net à partir de</span></div>
             <div><b id="oFar">–</b><span>net jusqu'à</span></div>
-            <div><b id="oHyper" class="red">–</b><span>hyperfocale</span></div>
+            <div><b id="oHyper" class="acc">–</b><span>hyperfocale</span></div>
             <div><b id="oAov">–</b><span>angle de champ horizontal</span></div>
           </div>
         </div>
@@ -297,7 +299,7 @@ dialog ol{padding-left:20px}
   <p><b>Android (Chrome)</b></p>
   <ol><li>Ouvrez le menu ⋮.</li><li>Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ol>
   <p class="note">Une fois installée, l'appli s'ouvre en plein écran et marche sans réseau. Vos projets restent enregistrés sur votre téléphone.</p>
-  <button class="btn red" id="instClose" type="button" style="width:100%;margin-top:8px">Compris</button>
+  <button class="btn acc" id="instClose" type="button" style="width:100%;margin-top:8px">Compris</button>
 </dialog>
 
 <script>
@@ -445,7 +447,7 @@ $('pbody').addEventListener('click',e=>{
   else if(t.id==='cAdd'){const n=$('cN').value.trim();if(!n)return;p.equipe.push({n,p:$('cP').value.trim(),t:$('cT').value.trim()});p.ex=false}
   else if(t.id==='pDup'){const c=structuredClone(p);c.id=uid();c.ex=false;c.nom=p.nom+' (copie)';c.check.forEach(x=>x.ok=false);S.projets.unshift(c);S.cur=c.id}
   else if(t.id==='pDel'){
-    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer la suppression';t.classList.add('red');t.classList.remove('ghost');return}
+    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer la suppression';t.classList.add('danger');t.classList.remove('ghost');return}
     S.projets=S.projets.filter(x=>x.id!==p.id);S.cur=S.projets[0]?.id??null;
   }
   else return;

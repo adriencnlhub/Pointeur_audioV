@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pointeur</title>
+<meta name="claude:search" content="Pointeur est une boîte à outils pour assistants caméra : projets de tournage avec check-list matériel et équipe, calculateur de données et de cartes mémoire, calculateur d'autonomie des batteries et calculateur de profondeur de champ. Une appli mobile sombre à onglets en bas, avec un bandeau rayé façon clap de cinéma. Mélange d'organiseur de tournage et de calculatrice caméra.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pointeur">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e0e0f);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5f5f63,#a3a3a8);
+--panel:light-dark(#f2f2f0,#1a1a1c);--line:light-dark(#dcdcd8,#2c2c30);--head:#111111;--red:#e5322d;--blue:light-dark(#1f5eff,#6f97ff);
+--title:'Archivo',Impact,'Arial Narrow',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--title);font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* En-tête façon clap */
+header{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto;padding-bottom:12px}
+.top h1{font-size:clamp(30px,6vw,44px);letter-spacing:.01em}
+.top h1 span{color:var(--red)}
+.top p{margin:2px 0 0;color:#bdbdc2;font-size:14px}
+.inst{background:#fff;color:#111;border:0;border-radius:999px;padding:10px 16px;font-weight:600;min-height:44px;cursor:pointer;flex:none}
+.stripes{height:18px;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));background:repeating-linear-gradient(-55deg,#fff 0 26px,#111 26px 52px)}
+
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view{display:none;max-width:1100px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+.view.on{display:block}
+.vh{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.vh h2{font-size:clamp(28px,5vw,40px)}
+.vh p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+
+/* Onglets du bas */
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--head);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 10px;color:#9a9aa0;text-decoration:none;font-size:13px;font-weight:600;min-height:56px;border-top:3px solid transparent}
+nav a svg{width:24px;height:24px}
+nav a.on{color:#fff;border-top-color:var(--red)}
+
+/* Formulaires */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.card h3{font-size:22px;margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn{border:0;border-radius:10px;min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.x{border:0;background:transparent;color:var(--mute);width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:22px;flex:none}
+.x:hover{color:var(--red)}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1}
+
+/* Résultats */
+.big{background:var(--head);color:#fff;border-radius:16px;padding:18px}
+.big .k{font-family:var(--title);font-stretch:112%;font-weight:800;font-size:clamp(40px,9vw,60px);line-height:1}
+.big .k small{font-size:.45em;color:#bdbdc2}
+.big .l{color:#bdbdc2;font-size:14px;margin-top:4px}
+.big .red{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#333;border-radius:12px;overflow:hidden;margin-top:16px}
+.stats div{background:#1d1d20;padding:12px}
+.stats b{display:block;font-size:22px;font-family:var(--title);font-stretch:112%}
+.stats span{font-size:13px;color:#bdbdc2}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+
+/* Projets */
+.plist{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scroll-snap-type:x mandatory}
+.pchip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left;max-width:240px}
+.pchip b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchip span{font-size:13px;color:var(--mute)}
+.pchip.on{background:var(--head);color:#fff;border-color:var(--head)}
+.pchip.on span{color:#bdbdc2}
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 12px}
+.prog i{display:block;height:100%;background:var(--red)}
+ul.ck{list-style:none;margin:0;padding:0}
+ul.ck li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+ul.ck label{flex:1;display:flex;align-items:center;gap:12px;margin:0;color:var(--ink);font-weight:500;font-size:16px;min-height:48px;cursor:pointer}
+ul.ck input{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+ul.ck li.done span{text-decoration:line-through;color:var(--mute)}
+.cat{font-size:13px;font-weight:700;color:var(--red);margin:14px 0 2px}
+.crew li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.crew .av{width:38px;height:38px;border-radius:50%;background:var(--head);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:14px}
+.crew .who{flex:1}.crew .who span{display:block;font-size:13px;color:var(--mute)}
+.crew ul{list-style:none;margin:0;padding:0}
+.ex{font-size:13px;color:var(--mute);margin:-8px 0 14px}
+
+/* Batteries */
+.acc{list-style:none;margin:0;padding:0}
+.acc li{display:grid;grid-template-columns:auto minmax(0,1fr) 84px auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+.acc li input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+.acc li input{min-height:42px}
+.bars{margin-top:14px}
+.bars div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:13px;margin:6px 0;color:#d6d6da}
+.bars i{display:block;height:12px;background:var(--red);border-radius:6px}
+.bars em{font-style:normal;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px}
+
+/* Optique */
+.dof{position:relative;height:74px;margin-top:16px;border-radius:10px;background:#26262a;overflow:hidden}
+.dof .zone{position:absolute;top:0;bottom:0;background:rgba(229,50,45,.55)}
+.dof .sub{position:absolute;top:50%;width:4px;height:30px;margin:-15px 0 0 -2px;background:#fff;border-radius:2px}
+.dof .cam{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;color:#bdbdc2}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:#bdbdc2;margin-top:6px}
+
+/* Installation */
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(92vw,460px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{font-size:26px;margin-bottom:8px}
+dialog ol{padding-left:20px}
+@media (prefers-reduced-motion:no-preference){.prog i,.bars i,.dof .zone{transition:all .25s}}
+@media (min-width:900px){.wide{grid-column:span 2}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>Pointeur<span>.</span></h1>
+      <p>La boîte à outils de l'assistant caméra</p>
+    </div>
+    <button class="inst" id="instBtn" type="button">Installer</button>
+  </div>
+  <div class="stripes"></div>
+</header>
+
+<main>
+  <!-- PROJETS -->
+  <section class="view" id="v-projets">
+    <div class="vh">
+      <div><h2>Projets</h2><p>Une page par tournage : infos, check-list matériel et équipe.</p></div>
+      <button class="btn red" id="newProj" type="button">+ Nouveau projet</button>
+    </div>
+    <div class="plist" id="plist"></div>
+    <p class="ex" id="exNote">Projet d'exemple : modifiez-le ou supprimez-le.</p>
+    <div class="grid" id="pbody"></div>
+  </section>
+
+  <!-- DONNÉES -->
+  <section class="view" id="v-donnees">
+    <div class="vh"><div><h2>Données</h2><p>Combien de cartes et de disques durs prévoir selon le codec, la résolution et le volume de tournage.</p></div></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Réglages caméra</h3>
+        <label for="dCodec">Codec</label>
+        <select id="dCodec"></select>
+        <div id="dCustomWrap" hidden>
+          <label for="dMbps">Débit (Mb/s)</label>
+          <input id="dMbps" type="number" inputmode="decimal" min="1" value="600">
+        </div>
+        <div id="dResWrap">
+          <label for="dRes">Résolution</label>
+          <select id="dRes"></select>
+        </div>
+        <div class="row">
+          <div><label for="dFps">Images/s</label><input id="dFps" type="number" inputmode="decimal" min="1" value="25"></div>
+          <div><label for="dCams">Caméras</label><input id="dCams" type="number" inputmode="numeric" min="1" value="2"></div>
+        </div>
+        <h3 style="margin-top:20px">Tournage</h3>
+        <div class="row">
+          <div><label for="dMin">Rushes / jour (min)</label><input id="dMin" type="number" inputmode="numeric" min="0" value="120"></div>
+          <div><label for="dDays">Jours</label><input id="dDays" type="number" inputmode="numeric" min="1" value="5"></div>
+        </div>
+        <div class="row">
+          <div><label for="dCard">Carte (Go)</label><select id="dCard"><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
+          <div><label for="dCopies">Copies de sauvegarde</label><select id="dCopies"><option value="1">1 copie</option><option value="2" selected>2 copies</option><option value="3">3 copies</option></select></div>
+        </div>
+      </div>
+      <div>
+        <div class="big">
+          <div class="l">Stockage total à prévoir (avec copies)</div>
+          <div class="k" id="dTotal">–</div>
+          <div class="l" id="dTotalSub"></div>
+          <div class="stats">
+            <div><b id="dRate">–</b><span>débit par caméra</span></div>
+            <div><b id="dGbMin">–</b><span>par minute et par caméra</span></div>
+            <div><b id="dCardMin">–</b><span>d'enregistrement par carte</span></div>
+            <div><b id="dCardsDay" class="red">–</b><span>cartes remplies par jour</span></div>
+            <div><b id="dDay">–</b><span>rushes par jour</span></div>
+            <div><b id="dRushes">–</b><span>rushes sur le projet</span></div>
+          </div>
+        </div>
+        <p class="note">Les débits ProRes suivent les chiffres publiés par Apple (UHD 24 i/s), mis à l'échelle selon la résolution et la cadence. Valeurs approximatives : vérifiez le manuel de votre caméra. 1 Go = 1000 Mo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATTERIES -->
+  <section class="view" id="v-batteries">
+    <div class="vh"><div><h2>Batteries</h2><p>Additionnez la consommation de la caméra et des accessoires pour connaître l'autonomie.</p></div></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Batteries</h3>
+        <div class="row">
+          <div><label for="bWh">Capacité (Wh)</label><input id="bWh" type="number" inputmode="decimal" min="1" value="98"></div>
+          <div><label for="bCount">Batteries dispo</label><input id="bCount" type="number" inputmode="numeric" min="1" value="6"></div>
+        </div>
+        <div class="row">
+          <div><label for="bDay">Journée de tournage (h)</label><input id="bDay" type="number" inputmode="decimal" min="0" value="10"></div>
+          <div><label for="bUse">Capacité utile (%)</label><input id="bUse" type="number" inputmode="numeric" min="10" max="100" value="80"></div>
+        </div>
+        <h3 style="margin-top:20px">Sur la caméra</h3>
+        <ul class="acc" id="accList"></ul>
+        <div class="add">
+          <input id="accName" placeholder="Accessoire" aria-label="Nom de l'accessoire">
+          <input id="accW" type="number" inputmode="decimal" placeholder="W" aria-label="Consommation en watts" style="max-width:90px">
+          <button class="btn" id="accAdd" type="button">Ajouter</button>
+        </div>
+        <label>Ajout rapide</label>
+        <div class="chips" id="accPresets"></div>
+      </div>
+      <div>
+        <div class="big">
+          <div class="l">Autonomie par batterie</div>
+          <div class="k" id="bAuto">–</div>
+          <div class="l" id="bSub"></div>
+          <div class="stats">
+            <div><b id="bWatts">–</b><span>consommation totale</span></div>
+            <div><b id="bAll">–</b><span>avec toutes les batteries</span></div>
+            <div><b id="bNeed" class="red">–</b><span>batteries pour la journée</span></div>
+            <div><b id="bAmps">–</b><span>courant à 14,4 V</span></div>
+          </div>
+          <div class="bars" id="bBars"></div>
+        </div>
+        <p class="note">Consommations indicatives : relevez les vraies valeurs dans les fiches techniques. Le froid et l'usure réduisent la capacité utile. Une batterie de plus de 100 Wh a des règles spéciales en avion.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTIQUE -->
+  <section class="view" id="v-optique">
+    <div class="vh"><div><h2>Optique</h2><p>Profondeur de champ, hyperfocale et angle de champ.</p></div></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Réglages</h3>
+        <label for="oSensor">Capteur</label>
+        <select id="oSensor"></select>
+        <div class="row">
+          <div><label for="oFocal">Focale (mm)</label><input id="oFocal" type="number" inputmode="decimal" min="1" value="50"></div>
+          <div><label for="oStop">Ouverture (T/f)</label><select id="oStop"></select></div>
+        </div>
+        <label for="oDist">Distance de mise au point (m)</label>
+        <input id="oDist" type="number" inputmode="decimal" min="0.1" step="0.1" value="3">
+        <input id="oDistR" type="range" min="0.3" max="15" step="0.1" value="3" aria-label="Distance de mise au point" style="padding:0;min-height:44px;border:0;background:none;accent-color:var(--red)">
+      </div>
+      <div>
+        <div class="big">
+          <div class="l">Profondeur de champ</div>
+          <div class="k" id="oTotal">–</div>
+          <div class="l" id="oRange"></div>
+          <div class="dof" id="oViz"><div class="zone" id="oZone"></div><div class="sub" id="oSub"></div><span class="cam">Caméra</span></div>
+          <div class="scale"><span>0 m</span><span id="oMax">–</span></div>
+          <div class="stats">
+            <div><b id="oNear">–</b><span>net à partir de</span></div>
+            <div><b id="oFar">–</b><span>net jusqu'à</span></div>
+            <div><b id="oHyper" class="red">–</b><span>hyperfocale</span></div>
+            <div><b id="oAov">–</b><span>angle de champ horizontal</span></div>
+          </div>
+        </div>
+        <p class="note">Cercle de confusion standard selon le format de capteur. La netteté perçue dépend aussi de la diffusion et de la taille d'écran.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav id="tabs">
+  <a href="#projets" data-v="projets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M4 9l2-5 4 1-2 4M10 5l4 1-2 3M14 6l4 1-1 2"/></svg>Projets</a>
+  <a href="#donnees" data-v="donnees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v4M12 3v4M15 3v4M9 15h6"/></svg>Données</a>
+  <a href="#batteries" data-v="batteries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M11 9l-2 3h4l-2 3"/></svg>Batteries</a>
+  <a href="#optique" data-v="optique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>Optique</a>
+</nav>
+
+<dialog id="instDlg">
+  <h3>Installer Pointeur</h3>
+  <p><b>iPhone (Safari)</b></p>
+  <ol><li>Touchez le bouton Partager.</li><li>Choisissez « Sur l'écran d'accueil ».</li><li>Validez avec « Ajouter ».</li></ol>
+  <p><b>Android (Chrome)</b></p>
+  <ol><li>Ouvrez le menu ⋮.</li><li>Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ol>
+  <p class="note">Une fois installée, l'appli s'ouvre en plein écran et marche sans réseau. Vos projets restent enregistrés sur votre téléphone.</p>
+  <button class="btn red" id="instClose" type="button" style="width:100%;margin-top:8px">Compris</button>
+</dialog>
+
+<script>
+{
+/* ---------- Données de référence ---------- */
+// Débits ProRes Apple en UHD 3840×2160 à 24 i/s (Mb/s)
+const CODECS = [
+  {id:'p4444xq', n:'Apple ProRes 4444 XQ', r:1591},
+  {id:'p4444', n:'Apple ProRes 4444', r:1061},
+  {id:'p422hq', n:'Apple ProRes 422 HQ', r:707},
+  {id:'p422', n:'Apple ProRes 422', r:471},
+  {id:'p422lt', n:'Apple ProRes 422 LT', r:328},
+  {id:'proxy', n:'Apple ProRes 422 Proxy', r:145},
+  {id:'custom', n:'Autre codec (débit en Mb/s)', r:0}
+];
+const RES = [
+  {id:'hd', n:'HD 1920×1080', w:1920, h:1080},
+  {id:'2k', n:'2K DCI 2048×1080', w:2048, h:1080},
+  {id:'uhd', n:'UHD 3840×2160', w:3840, h:2160},
+  {id:'4k', n:'4K DCI 4096×2160', w:4096, h:2160},
+  {id:'45k', n:'4.5K 4448×3096', w:4448, h:3096},
+  {id:'6k', n:'6K 6048×4032', w:6048, h:4032}
+];
+const SENSORS = [
+  {id:'s16', n:'Super 16', w:12.5, c:0.015},
+  {id:'mft', n:'Micro 4/3', w:17.3, c:0.015},
+  {id:'s35', n:'Super 35', w:24.9, c:0.025},
+  {id:'ff', n:'Plein format (24×36)', w:36, c:0.03},
+  {id:'lf', n:'Large format (36,7 mm)', w:36.7, c:0.03}
+];
+const STOPS = [1.4,2,2.8,4,5.6,8,11,16,22];
+const ACC_PRESETS = [
+  ['Corps caméra cinéma',60],['Corps caméra compacte',20],['Moniteur 7"',12],['Moniteur 5"',8],
+  ['Émetteur HF vidéo',8],['Moteur follow focus',15],['Récepteur / télécommande',4],['Torche LED',20]
+];
+
+/* ---------- État ---------- */
+const KEY='pointeur.v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const sample=()=>({
+  id:uid(), ex:true, nom:'Clip – Toits de Paris', date:'', lieu:'Paris 18e', camera:'2 caméras, optiques fixes',
+  notes:'Prépa chez le loueur la veille. Prévoir les filtres ND et la diffusion.',
+  check:[
+    {c:'Caméra',t:'Corps caméra A + B',ok:true},{c:'Caméra',t:'Cages, poignées, épaulière',ok:false},
+    {c:'Optiques',t:'Série fixes 25 / 35 / 50 / 85',ok:false},{c:'Optiques',t:'Filtres ND 0.3 à 1.2',ok:false},
+    {c:'Énergie',t:'6 batteries + 2 chargeurs',ok:true},{c:'Médias',t:'Cartes formatées + lecteur',ok:false},
+    {c:'Accessoires',t:'Follow focus HF + moniteur',ok:false},{c:'Accessoires',t:'Gaffer, camera tape, feutres',ok:true}
+  ],
+  equipe:[{n:'Camille',p:'Cheffe opératrice',t:''},{n:'Sam',p:'1er assistant (pointeur)',t:''},{n:'Inès',p:'2e assistante',t:''}]
+});
+const DEF={view:'projets',projets:[],cur:null,
+  d:{codec:'p422hq',mbps:600,res:'4k',fps:25,cams:2,min:120,days:5,card:'512',copies:'2'},
+  b:{wh:98,count:6,day:10,use:80,acc:[{n:'Corps caméra cinéma',w:60,on:true},{n:'Moniteur 7"',w:12,on:true},{n:'Émetteur HF vidéo',w:8,on:true},{n:'Moteur follow focus',w:15,on:true}]},
+  o:{sensor:'s35',focal:50,stop:2.8,dist:3}};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||typeof S!=='object')S=structuredClone(DEF);
+for(const k in DEF)if(S[k]===undefined)S[k]=structuredClone(DEF[k]);
+if(!S.projets.length){const p=sample();S.projets.push(p);S.cur=p.id}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d)=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:d};
+const fr=(n,dec=1)=>n.toLocaleString('fr-FR',{maximumFractionDigits:dec,minimumFractionDigits:0});
+const size=go=>go>=1000?fr(go/1000,go>=10000?1:2)+' To':fr(go,go>=100?0:1)+' Go';
+const hm=h=>{if(!isFinite(h))return '∞';const m=Math.round(h*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+const m=x=>x>=10?fr(x,1)+' m':x>=1?fr(x,2)+' m':fr(x*100,0)+' cm';
+
+/* ---------- Navigation ---------- */
+const VIEWS=['projets','donnees','batteries','optique'];
+function show(){
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v=S.view||'projets';
+  S.view=v;save();
+  for(const x of VIEWS){$('v-'+x).classList.toggle('on',x===v)}
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v);
+  document.querySelector('main').scrollTop=0;
+}
+addEventListener('hashchange',show);
+
+/* ---------- Projets ---------- */
+const cur=()=>S.projets.find(p=>p.id===S.cur)||S.projets[0];
+function renderProjets(){
+  const p=cur();
+  $('plist').innerHTML=S.projets.map(x=>{
+    const done=x.check.filter(c=>c.ok).length;
+    return `<button type="button" class="pchip${x.id===p?.id?' on':''}" data-id="${esc(x.id)}"><b>${esc(x.nom||'Sans titre')}</b><span>${esc(x.date?new Date(x.date+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'Date à définir')} · ${done}/${x.check.length} prêt</span></button>`}).join('');
+  $('exNote').hidden=!p?.ex;
+  if(!p){$('pbody').innerHTML='';return}
+  const done=p.check.filter(c=>c.ok).length,pct=p.check.length?Math.round(done/p.check.length*100):0;
+  const cats=[...new Set(p.check.map(c=>c.c||'Divers'))];
+  $('pbody').innerHTML=`
+  <div class="card">
+    <h3>Infos</h3>
+    <label for="pNom">Nom du projet</label><input id="pNom" data-f="nom" value="${esc(p.nom)}">
+    <div class="row">
+      <div><label for="pDate">Date</label><input id="pDate" type="date" data-f="date" value="${esc(p.date)}"></div>
+      <div><label for="pLieu">Lieu</label><input id="pLieu" data-f="lieu" value="${esc(p.lieu)}"></div>
+    </div>
+    <label for="pCam">Configuration caméra</label><input id="pCam" data-f="camera" value="${esc(p.camera)}">
+    <label for="pNotes">Notes</label><textarea id="pNotes" data-f="notes">${esc(p.notes)}</textarea>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn ghost" type="button" id="pDup">Dupliquer</button>
+      <button class="btn ghost" type="button" id="pDel">Supprimer</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Check-list matériel</h3>
+    <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>${done} sur ${p.check.length} prêts</span><span>${pct} %</span></div>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    ${cats.map(c=>`<div class="cat">${esc(c)}</div><ul class="ck">${p.check.map((it,i)=>(it.c||'Divers')!==c?'':`
+      <li class="${it.ok?'done':''}"><label><input type="checkbox" data-ck="${i}" ${it.ok?'checked':''}><span>${esc(it.t)}</span></label><button class="x" type="button" data-rm="${i}" aria-label="Retirer">×</button></li>`).join('')}</ul>`).join('')}
+    <div class="add"><input id="ckT" placeholder="Nouvel élément" aria-label="Nouvel élément"></div>
+    <div class="add"><select id="ckC" aria-label="Catégorie">${['Caméra','Optiques','Énergie','Médias','Accessoires','Divers'].map(c=>`<option>${c}</option>`).join('')}</select><button class="btn" type="button" id="ckAdd">Ajouter</button></div>
+    <button class="btn ghost" type="button" id="ckReset" style="margin-top:10px;width:100%">Tout décocher (retour loueur)</button>
+  </div>
+  <div class="card crew">
+    <h3>Équipe</h3>
+    <ul>${p.equipe.map((e,i)=>`<li><div class="av">${esc((e.n||'?').slice(0,2).toUpperCase())}</div><div class="who"><b>${esc(e.n)}</b><span>${esc(e.p)}${e.t?' · '+esc(e.t):''}</span></div><button class="x" type="button" data-rmc="${i}" aria-label="Retirer">×</button></li>`).join('')}</ul>
+    <label for="cN">Ajouter quelqu'un</label>
+    <input id="cN" placeholder="Prénom">
+    <div class="row" style="margin-top:8px"><input id="cP" placeholder="Poste" aria-label="Poste"><input id="cT" placeholder="Téléphone" type="tel" aria-label="Téléphone"></div>
+    <button class="btn" type="button" id="cAdd" style="margin-top:8px;width:100%">Ajouter à l'équipe</button>
+  </div>`;
+}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){S.cur=b.dataset.id;save();renderProjets()}});
+$('newProj').addEventListener('click',()=>{
+  const p={id:uid(),nom:'Nouveau projet',date:'',lieu:'',camera:'',notes:'',check:[],equipe:[]};
+  S.projets.unshift(p);S.cur=p.id;save();renderProjets();$('pNom')?.select();
+});
+$('pbody').addEventListener('input',e=>{
+  const f=e.target.dataset.f;if(!f)return;const p=cur();p[f]=e.target.value;p.ex=false;save();
+  if(f==='nom'||f==='date'){const keep=e.target.id;const pos=e.target.selectionStart;renderProjets();const el=$(keep);el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}}
+});
+$('pbody').addEventListener('change',e=>{
+  const i=e.target.dataset.ck;if(i===undefined)return;cur().check[i].ok=e.target.checked;save();renderProjets();
+});
+$('pbody').addEventListener('click',e=>{
+  const p=cur(),t=e.target;
+  if(t.dataset.rm!==undefined){p.check.splice(+t.dataset.rm,1);p.ex=false}
+  else if(t.dataset.rmc!==undefined){p.equipe.splice(+t.dataset.rmc,1);p.ex=false}
+  else if(t.id==='ckAdd'){const v=$('ckT').value.trim();if(!v)return;p.check.push({c:$('ckC').value,t:v,ok:false});p.ex=false}
+  else if(t.id==='ckReset'){p.check.forEach(c=>c.ok=false)}
+  else if(t.id==='cAdd'){const n=$('cN').value.trim();if(!n)return;p.equipe.push({n,p:$('cP').value.trim(),t:$('cT').value.trim()});p.ex=false}
+  else if(t.id==='pDup'){const c=structuredClone(p);c.id=uid();c.ex=false;c.nom=p.nom+' (copie)';c.check.forEach(x=>x.ok=false);S.projets.unshift(c);S.cur=c.id}
+  else if(t.id==='pDel'){
+    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer la suppression';t.classList.add('red');t.classList.remove('ghost');return}
+    S.projets=S.projets.filter(x=>x.id!==p.id);S.cur=S.projets[0]?.id??null;
+  }
+  else return;
+  save();renderProjets();
+});
+$('pbody').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(e.target.id==='ckT'){e.preventDefault();$('ckAdd').click();setTimeout(()=>$('ckT')?.focus())}
+  if(['cN','cP','cT'].includes(e.target.id)){e.preventDefault();$('cAdd').click();setTimeout(()=>$('cN')?.focus())}
+});
+
+/* ---------- Données ---------- */
+$('dCodec').innerHTML=CODECS.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');
+$('dRes').innerHTML=RES.map(r=>`<option value="${r.id}">${r.n}</option>`).join('');
+const dIds={dCodec:'codec',dMbps:'mbps',dRes:'res',dFps:'fps',dCams:'cams',dMin:'min',dDays:'days',dCard:'card',dCopies:'copies'};
+function calcData(){
+  const d=S.d,c=CODECS.find(x=>x.id===d.codec)||CODECS[2],r=RES.find(x=>x.id===d.res)||RES[3];
+  const custom=c.id==='custom';
+  $('dCustomWrap').hidden=!custom;$('dResWrap').hidden=custom;
+  const fps=num(d.fps,25),cams=Math.max(1,num(d.cams,1)),min=num(d.min,0),days=Math.max(1,num(d.days,1)),card=num(d.card,512),copies=num(d.copies,2);
+  const mbps=custom?num(d.mbps,0):c.r*(r.w*r.h)/(3840*2160)*(fps/24);
+  const gbMin=mbps*60/8/1000;
+  const day=gbMin*min*cams,rushes=day*days,total=rushes*copies;
+  $('dRate').textContent=fr(mbps,0)+' Mb/s';
+  $('dGbMin').textContent=fr(gbMin,2)+' Go';
+  $('dCardMin').textContent=gbMin?hm(card/gbMin/60):'–';
+  $('dCardsDay').textContent=gbMin?fr(Math.ceil(day/card),0):'–';
+  $('dDay').textContent=size(day);
+  $('dRushes').textContent=size(rushes);
+  $('dTotal').innerHTML=esc(size(total));
+  $('dTotalSub').textContent=`${size(rushes)} de rushes × ${copies} copie${copies>1?'s':''}`;
+}
+
+/* ---------- Batteries ---------- */
+$('accPresets').innerHTML=ACC_PRESETS.map(([n,w],i)=>`<button type="button" data-p="${i}">${esc(n)} · ${w} W</button>`).join('');
+function renderAcc(){
+  $('accList').innerHTML=S.b.acc.map((a,i)=>`<li>
+    <input type="checkbox" data-on="${i}" ${a.on?'checked':''} aria-label="Allumé">
+    <input data-an="${i}" value="${esc(a.n)}" aria-label="Accessoire">
+    <input data-aw="${i}" type="number" inputmode="decimal" value="${esc(a.w)}" aria-label="Watts">
+    <button class="x" type="button" data-ar="${i}" aria-label="Retirer">×</button></li>`).join('');
+}
+function calcBatt(){
+  const b=S.b,wh=num(b.wh,98),count=Math.max(1,num(b.count,1)),dayH=num(b.day,0),use=Math.min(100,Math.max(10,num(b.use,80)))/100;
+  const on=b.acc.filter(a=>a.on),w=on.reduce((s,a)=>s+num(a.w,0),0);
+  const h=w?wh*use/w:Infinity;
+  $('bAuto').textContent=w?hm(h):'–';
+  $('bSub').textContent=`${fr(wh,0)} Wh × ${Math.round(use*100)} % utiles`;
+  $('bWatts').textContent=fr(w,1)+' W';
+  $('bAll').textContent=w?hm(h*count):'–';
+  const need=w?Math.ceil(dayH/h):0;
+  const el=$('bNeed');el.textContent=w?need+(need>count?' (il en manque '+(need-count)+')':''):'–';
+  $('bAmps').textContent=fr(w/14.4,1)+' A';
+  const max=Math.max(...on.map(a=>num(a.w,0)),1);
+  $('bBars').innerHTML=on.map(a=>`<div><span>${esc(a.n)}</span><i style="width:${num(a.w,0)/max*100}%"></i><em>${esc(fr(num(a.w,0),1))} W</em></div>`).join('');
+}
+$('accList').addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.an!==undefined)S.b.acc[d.an].n=t.value;
+  else if(d.aw!==undefined)S.b.acc[d.aw].w=t.value;
+  else if(d.on!==undefined)S.b.acc[d.on].on=t.checked;
+  else return;save();calcBatt();
+});
+$('accList').addEventListener('click',e=>{const r=e.target.dataset.ar;if(r===undefined)return;S.b.acc.splice(+r,1);save();renderAcc();calcBatt()});
+$('accPresets').addEventListener('click',e=>{const i=e.target.dataset.p;if(i===undefined)return;const[n,w]=ACC_PRESETS[i];S.b.acc.push({n,w,on:true});save();renderAcc();calcBatt()});
+function addAcc(){const n=$('accName').value.trim(),w=num($('accW').value,NaN);if(!n||!isFinite(w))return;S.b.acc.push({n,w,on:true});$('accName').value='';$('accW').value='';save();renderAcc();calcBatt()}
+$('accAdd').addEventListener('click',addAcc);
+$('accW').addEventListener('keydown',e=>{if(e.key==='Enter')addAcc()});
+const bIds={bWh:'wh',bCount:'count',bDay:'day',bUse:'use'};
+
+/* ---------- Optique ---------- */
+$('oSensor').innerHTML=SENSORS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
+$('oStop').innerHTML=STOPS.map(s=>`<option value="${s}">${String(s).replace('.',',')}</option>`).join('');
+function calcOpt(){
+  const o=S.o,s=SENSORS.find(x=>x.id===o.sensor)||SENSORS[2];
+  const f=Math.max(1,num(o.focal,50)),N=num(o.stop,2.8),dist=Math.max(0.05,num(o.dist,3))*1000;
+  const H=f*f/(N*s.c)+f;
+  const near=dist*(H-f)/(H+dist-2*f);
+  const far=dist<H?dist*(H-f)/(H-dist):Infinity;
+  const nm=near/1000,fm=far/1000,hm_=H/1000,dm=dist/1000;
+  $('oNear').textContent=m(nm);
+  $('oFar').textContent=isFinite(fm)?m(fm):'l\'infini';
+  $('oHyper').textContent=m(hm_);
+  $('oTotal').textContent=isFinite(fm)?m(fm-nm):'∞';
+  $('oRange').textContent=`De ${m(nm)} à ${isFinite(fm)?m(fm):"l'infini"}, point à ${m(dm)}`;
+  $('oAov').textContent=fr(2*Math.atan(s.w/(2*f))*180/Math.PI,1)+'°';
+  const max=Math.max(dm*2.5,isFinite(fm)?fm*1.15:dm*3,1);
+  $('oMax').textContent=fr(max,max<10?1:0)+' m';
+  const z=$('oZone');z.style.left=(nm/max*100)+'%';z.style.width=((isFinite(fm)?Math.min(fm,max):max)-nm)/max*100+'%';
+  $('oSub').style.left=(dm/max*100)+'%';
+}
+const oIds={oSensor:'sensor',oFocal:'focal',oStop:'stop',oDist:'dist'};
+
+/* ---------- Liaison des champs ---------- */
+function bind(map,obj,fn){
+  for(const id in map){const el=$(id);el.value=obj()[map[id]];
+    el.addEventListener('input',()=>{obj()[map[id]]=el.value;if(id==='oDist')$('oDistR').value=el.value;save();fn()})}
+}
+bind(dIds,()=>S.d,calcData);
+bind(bIds,()=>S.b,calcBatt);
+bind(oIds,()=>S.o,calcOpt);
+$('oDistR').value=S.o.dist;
+$('oDistR').addEventListener('input',e=>{S.o.dist=e.target.value;$('oDist').value=e.target.value;save();calcOpt()});
+
+/* ---------- Installation ---------- */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(standalone)$('instBtn').hidden=true;
+$('instBtn').addEventListener('click',async()=>{
+  if(deferred){try{deferred.prompt();await deferred.userChoice}catch(e){}deferred=null;return}
+  try{$('instDlg').showModal()}catch(e){$('instDlg').setAttribute('open','')}
+});
+$('instClose').addEventListener('click',()=>$('instDlg').close());
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+/* ---------- Démarrage ---------- */
+renderProjets();calcData();renderAcc();calcBatt();calcOpt();show();
+}
+</script>
+</body>
+</html>

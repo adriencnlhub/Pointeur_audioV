@@ -65,7 +65,11 @@ textarea{min-height:90px;resize:vertical}
 .x{border:0;background:transparent;color:var(--mute);width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:22px;flex:none}
 .x:hover{color:var(--red)}
 .add{display:flex;gap:8px;margin-top:10px}
-.add input{flex:1}
+.add input,.add select{flex:1;width:auto}
+.add .btn{flex:none;white-space:nowrap;padding-inline:18px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.row.wrap{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 
 /* Résultats */
 .big{background:var(--head);color:#fff;border-radius:16px;padding:18px}
@@ -390,7 +394,7 @@ function renderProjets(){
   <div class="card">
     <h3>Infos</h3>
     <label for="pNom">Nom du projet</label><input id="pNom" data-f="nom" value="${esc(p.nom)}">
-    <div class="row">
+    <div class="row wrap">
       <div><label for="pDate">Date</label><input id="pDate" type="date" data-f="date" value="${esc(p.date)}"></div>
       <div><label for="pLieu">Lieu</label><input id="pLieu" data-f="lieu" value="${esc(p.lieu)}"></div>
     </div>

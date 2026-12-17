@@ -62,6 +62,7 @@ textarea{min-height:90px;resize:vertical}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .btn{border:0;border-radius:10px;min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--acc);color:#fff}
 .btn.acc{background:var(--acc);color:#fff}
+#newProj{padding:12px 28px;min-width:190px;border-radius:12px;white-space:nowrap}
 .btn.danger{background:var(--danger);color:#fff;border:0}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .x{border:0;background:transparent;color:var(--mute);width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:22px;flex:none}
@@ -151,7 +152,7 @@ dialog ol{padding-left:20px}
   <section class="view" id="v-projets">
     <div class="vh">
       <div><h2>Projets</h2><p>Une page par tournage : infos, check-list matériel et équipe.</p></div>
-      <button class="btn acc" id="newProj" type="button">+ Nouveau projet</button>
+      <button class="btn acc" id="newProj" type="button">Nouveau projet</button>
     </div>
     <div class="plist" id="plist"></div>
     <p class="ex" id="exNote">Projet d'exemple : modifiez-le ou supprimez-le.</p>

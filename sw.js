@@ -1,5 +1,5 @@
 // Pointeur : cache hors ligne
-const CACHE = 'pointeur-v3';
+const CACHE = 'pointeur-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
